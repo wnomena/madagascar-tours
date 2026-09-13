@@ -1,9 +1,9 @@
 import axios, { type AxiosResponse } from "axios"
-import type { Contact_Model, Fetch_Response } from "./database_models"
+import type { Circui_Model, Contact_Model, Fetch_Response } from "./database_models"
 export class _Axios {
-    static #link = "http://localhost:5000"
-    static Get_Circuit():Promise<AxiosResponse<Fetch_Response>> {
-        return axios.get<Fetch_Response>(this.#link)
+    static #link = "http://localhost:5001"
+    static Get_Circuit():Promise<AxiosResponse<Circui_Model[]>> {
+        return axios.get<Circui_Model[]>(this.#link)
     }
     static Set_Contact(Data:Contact_Model):Promise<AxiosResponse<Fetch_Response>> {
         console.log(Data)

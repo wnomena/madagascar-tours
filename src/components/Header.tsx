@@ -21,7 +21,7 @@ export default function Header() {
             <span className="text-xl font-bold text-gray-900">Madagascar Tours</span>
           </div>
 
-          <div className="hidden md:flex items-center space-x-8">
+          <div className="md:flex items-center space-x-8">
             <button onClick={() => scrollToSection('accueil')} className="text-gray-700 hover:text-emerald-600 transition">
               Accueil
             </button>

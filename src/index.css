@@ -6,6 +6,38 @@
 @tailwind utilities;
 /* stylelint-enable at-rule-no-unknown */
 
+/* ===================================================
+   Thème Terre de Madagascar — couleur terracotta
+   Remplace le vert (emerald/teal) par du rouge-orangé
+   =================================================== */
+@theme {
+  /* Palette emerald → terracotta (rouge-orangé, couleur de la latérite malgache) */
+  --color-emerald-50:  #fdf3ee;
+  --color-emerald-100: #fae0d0;
+  --color-emerald-200: #f4bda0;
+  --color-emerald-300: #ed9168;
+  --color-emerald-400: #e56b3a;
+  --color-emerald-500: #c94f1e;
+  --color-emerald-600: #b03d12;
+  --color-emerald-700: #8d2f0d;
+  --color-emerald-800: #6b230a;
+  --color-emerald-900: #4e1907;
+  --color-emerald-950: #300f04;
+
+  /* Palette teal → brun-ocre chaud (complément terracotta) */
+  --color-teal-50:  #fdf5ee;
+  --color-teal-100: #f7e2c8;
+  --color-teal-200: #eec490;
+  --color-teal-300: #e2a058;
+  --color-teal-400: #d47e2e;
+  --color-teal-500: #b86220;
+  --color-teal-600: #964d18;
+  --color-teal-700: #763b12;
+  --color-teal-800: #562b0d;
+  --color-teal-900: #3c1e08;
+  --color-teal-950: #231104;
+}
+
 @layer base {
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;

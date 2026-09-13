@@ -11,27 +11,35 @@ export default function Tours({ onTourSelect }: ToursProps) {
   const [tours, setTours] = useState<Circui_Model[]>([]);
   const [loading, setLoading] = useState(true);
 
+  async function fetchTours() {
+    await _Axios.Get_Circuit().then((response) => {
+      // L'API retourne déjà un tableau de Circui_Model complets
+      // (chaque objet inclut déjà Itineraires, Equipements, Adrenalines, Includeds)
+      const raw: Circui_Model[] = response.data as unknown as Circui_Model[];
+
+      // Un seul setTours avec tout le tableau — évite le stale closure du for..of
+      setTours(raw.map((c) => ({
+        id:          c.id,
+        title:       c.title,
+        subtitle:    c.subtitle,
+        description: c.description,
+        duration:    c.duration,
+        difficulty:  c.difficulty,
+        image:       c.image,
+        price:       c.price,
+        Itineraires: c.Itineraires  ?? [],
+        Equipements: c.Equipements  ?? [],
+        Adrenalines: c.Adrenalines  ?? [],
+        Includeds:   c.Includeds    ?? [],
+      })));
+
+    }).catch((error) => {
+      console.error('Error fetching tours:', error);
+    }).finally(() => setLoading(false));
+  }
   useEffect(() => {
     fetchTours();
-    console.log(tours)
-  },[]);
-
-  async function fetchTours() {
-    try {
-      await _Axios.Get_Circuit().then((element) => {
-        console.log(element.data.data)
-        const list_of_modelised = element.data.data
-        list_of_modelised.circuit.forEach((element) => {
-            setTours([...tours,{id : element.id,description: element.description,title:element.title,duration: element.duration,difficulty : element.difficulty,image : element.image,price : element.price,subtitle: element.subtitle,equipment: [...list_of_modelised.equipment.filter((element2) => element2.circuit_id == element.id)],itinerary: [...list_of_modelised.itinerary.filter((element3) => element3.circuit_id == element.id)],adrenaline : [...list_of_modelised.adrenaline.filter((element4) => element4.circuit_id == element.id)],include_in_price : [...list_of_modelised.adrenaline.filter((element4) => element4.circuit_id == element.id)]}])
-        })
-      });
-    } catch (error) {
-      console.error('Error fetching tours:', error);
-    } finally {
-      setLoading(false);
-    }
-  }
-
+  }, []);
   if (loading) {
     return (
       <section id="circuits" className="py-20 bg-gray-50">

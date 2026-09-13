@@ -1,10 +1,10 @@
-type Itinerary = {
+export type Itinerary = {
     day:number,id:number,place:string,order_id:number,circuit_id:number,description:string
 }
-type Equipement = {
-    id:number,equipement:string,circuit_id:number
+export type Equipement = {
+    id:number,equipment:string,circuit_id:number
 }
-type Adrenaline = {
+export type Adrenaline = {
     id:number,content:string,circuit_id:number
 }
 export type Testimonial = {
@@ -24,10 +24,10 @@ export type Circui_Model = {
         difficulty:number,
         image:string,
         price:number,
-        itinerary:Itinerary[],
-        equipment:Equipement[],
-        adrenaline: Adrenaline[],
-        include_in_price: Adrenaline[]
+        Itineraires:Itinerary[],
+        Equipements:Equipement[],
+        Adrenalines: Adrenaline[],
+        Includeds: Adrenaline[]
 }
 
 type Tour = {
@@ -49,7 +49,7 @@ export type Circuit_Model = {
 }
 export type Fetch_Response = {
     code : Int16Array,
-    data:Circuit_Model,
+    data:Circui_Model[],
     error: string
     
 }

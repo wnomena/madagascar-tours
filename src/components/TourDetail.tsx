@@ -93,7 +93,7 @@ export default function TourDetail({ tour, onClose }: TourDetailProps) {
                 Itinéraire détaillé
               </h2>
               <div className="space-y-4">
-                {itinerary_order.map(({day, id,place,description}) => (
+                {itinerary_order.sort((a,b) => a.order_id - b.order_id).map(({day, id,place,description}) => (
                   <div
                     key={id}
                     className="bg-gradient-to-r from-emerald-50 to-teal-50 p-6 rounded-lg hover:shadow-md transition"
@@ -126,10 +126,10 @@ export default function TourDetail({ tour, onClose }: TourDetailProps) {
               <div>
                 <h2 className="text-2xl font-bold text-gray-900 mb-4">Équipement nécessaire</h2>
                 <ul className="space-y-2">
-                  {tour.equipment.map(({id, equipement}) => (
+                  {tour.equipment.map(({id, equipment}) => (
                     <li key={id} className="flex items-start gap-2">
                       <Check className="h-5 w-5 text-gray-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-700">{equipement}</span>
+                      <span className="text-gray-700">{equipment}</span>
                     </li>
                   ))}
                 </ul>
