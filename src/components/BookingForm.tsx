@@ -1,4 +1,4 @@
-import  { useState } from 'react';
+import { useState } from 'react';
 import { X, Calendar, Users, Mail, Phone, User, MessageSquare } from 'lucide-react';
 import React from 'react';
 import { type Circui_Model } from '../../personnalised_model/database_models';
@@ -8,6 +8,9 @@ interface BookingFormProps {
   tour: Circui_Model;
   onClose: () => void;
 }
+
+const inputClass = 'input-underline text-sm';
+const labelClass = 'block text-xs tracking-widest uppercase font-medium mb-2';
 
 export default function BookingForm({ tour, onClose }: BookingFormProps) {
   const [formData, setFormData] = useState({
@@ -28,14 +31,19 @@ export default function BookingForm({ tour, onClose }: BookingFormProps) {
     setError('');
 
     try {
-      _Axios.Set_Contact({circuit_id:tour.id,name:formData.full_name,mail:formData.email,number:formData.phone,number_of_person:formData.travelers,begining:formData.start_date,subject:undefined,body:formData.message}).then(() => {
+      _Axios.Set_Contact({
+        circuit_id: tour.id,
+        name: formData.full_name,
+        mail: formData.email,
+        number: formData.phone,
+        number_of_person: formData.travelers,
+        begining: formData.start_date,
+        subject: undefined,
+        body: formData.message,
+      }).then(() => {
         setSuccess(true);
-        setTimeout(() => {
-          onClose();
-        }, 3000);
-      }).catch(function(err) {
-        throw Error(err)
-      })
+        setTimeout(() => { onClose(); }, 3000);
+      }).catch(function (err) { throw Error(err); });
     } catch (err) {
       console.error('Error creating booking:', err);
       setError('Une erreur est survenue. Veuillez réessayer.');
@@ -48,16 +56,28 @@ export default function BookingForm({ tour, onClose }: BookingFormProps) {
 
   if (success) {
     return (
-      <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
-        <div className="bg-white rounded-xl p-8 max-w-md w-full text-center">
-          <div className="bg-emerald-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg className="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div
+        className="fixed inset-0 z-[60] flex items-center justify-center p-4"
+        style={{ backgroundColor: 'rgba(26,26,26,0.7)' }}
+      >
+        <div
+          className="p-12 max-w-md w-full text-center"
+          style={{ backgroundColor: '#F8F4EF' }}
+        >
+          <div
+            className="w-16 h-16 flex items-center justify-center mx-auto mb-6"
+            style={{ backgroundColor: '#2D4A3E' }}
+          >
+            <svg className="w-7 h-7" fill="none" stroke="#C9A96E" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h3 className="text-2xl font-bold text-gray-900 mb-2">Demande envoyée !</h3>
-          <p className="text-gray-600 leading-relaxed">
-            Nous avons bien reçu votre demande de réservation. Notre équipe vous contactera dans les plus brefs délais.
+          <h3 className="font-playfair text-2xl font-bold mb-3" style={{ color: '#1A1A1A' }}>
+            Demande envoyée !
+          </h3>
+          <p className="text-sm leading-relaxed" style={{ color: '#6a6a6a' }}>
+            Nous avons bien reçu votre demande de réservation.
+            Notre équipe vous contactera dans les plus brefs délais.
           </p>
         </div>
       </div>
@@ -65,30 +85,53 @@ export default function BookingForm({ tour, onClose }: BookingFormProps) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-[60] overflow-y-auto">
-      <div className="min-h-screen px-4 py-8 flex items-center justify-center">
-        <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
-          <div className="bg-gradient-to-r from-emerald-600 to-teal-600 p-6 rounded-t-xl relative">
+    <div
+      className="fixed inset-0 z-[60] overflow-y-auto"
+      style={{ backgroundColor: 'rgba(26,26,26,0.7)' }}
+    >
+      <div className="min-h-screen px-4 py-10 flex items-start justify-center">
+        <div
+          className="max-w-2xl w-full overflow-hidden shadow-2xl"
+          style={{ backgroundColor: '#F8F4EF' }}
+        >
+          {/* En-tête */}
+          <div
+            className="relative p-8"
+            style={{ backgroundColor: '#2D4A3E' }}
+          >
             <button
               onClick={onClose}
-              className="absolute top-4 right-4 text-white hover:bg-white/20 p-2 rounded-full transition"
+              className="absolute top-5 right-5 p-2 transition-all duration-200"
+              style={{ color: '#F8F4EF' }}
+              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.opacity = '0.6'; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.opacity = '1'; }}
+              aria-label="Fermer"
             >
-              <X className="h-6 w-6" />
+              <X className="h-5 w-5" />
             </button>
-            <h2 className="text-2xl font-bold text-white mb-2">Réserver votre voyage</h2>
-            <p className="text-emerald-100">{tour.title}</p>
+            <p className="text-xs tracking-[0.3em] uppercase mb-2" style={{ color: '#C9A96E' }}>
+              Réservation
+            </p>
+            <h2 className="font-playfair text-2xl font-bold" style={{ color: '#F8F4EF' }}>
+              {tour.title}
+            </h2>
           </div>
 
-          <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {/* Formulaire */}
+          <form onSubmit={handleSubmit} className="p-8 space-y-7">
             {error && (
-              <div className="bg-red-50 text-red-800 p-4 rounded-lg">
+              <div
+                className="p-4 text-sm"
+                style={{ backgroundColor: 'rgba(139,58,58,0.08)', borderLeft: '3px solid #8B3A3A', color: '#8B3A3A' }}
+              >
                 {error}
               </div>
             )}
 
+            {/* Nom */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                <User className="inline h-4 w-4 mr-1" />
+              <label className={labelClass} style={{ color: '#2D4A3E' }}>
+                <User className="inline h-3.5 w-3.5 mr-1.5" />
                 Nom complet *
               </label>
               <input
@@ -96,15 +139,17 @@ export default function BookingForm({ tour, onClose }: BookingFormProps) {
                 required
                 value={formData.full_name}
                 onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                className={inputClass}
+                style={{ color: '#1A1A1A' }}
                 placeholder="Votre nom et prénom"
               />
             </div>
 
-            <div className="grid md:grid-cols-2 gap-4">
+            {/* Email + Téléphone */}
+            <div className="grid md:grid-cols-2 gap-8">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  <Mail className="inline h-4 w-4 mr-1" />
+                <label className={labelClass} style={{ color: '#2D4A3E' }}>
+                  <Mail className="inline h-3.5 w-3.5 mr-1.5" />
                   Email *
                 </label>
                 <input
@@ -112,14 +157,14 @@ export default function BookingForm({ tour, onClose }: BookingFormProps) {
                   required
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                  className={inputClass}
+                  style={{ color: '#1A1A1A' }}
                   placeholder="votre@email.com"
                 />
               </div>
-
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  <Phone className="inline h-4 w-4 mr-1" />
+                <label className={labelClass} style={{ color: '#2D4A3E' }}>
+                  <Phone className="inline h-3.5 w-3.5 mr-1.5" />
                   Téléphone *
                 </label>
                 <input
@@ -127,16 +172,18 @@ export default function BookingForm({ tour, onClose }: BookingFormProps) {
                   required
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                  className={inputClass}
+                  style={{ color: '#1A1A1A' }}
                   placeholder="+33 6 00 00 00 00"
                 />
               </div>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-4">
+            {/* Date + Voyageurs */}
+            <div className="grid md:grid-cols-2 gap-8">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  <Calendar className="inline h-4 w-4 mr-1" />
+                <label className={labelClass} style={{ color: '#2D4A3E' }}>
+                  <Calendar className="inline h-3.5 w-3.5 mr-1.5" />
                   Date de départ souhaitée *
                 </label>
                 <input
@@ -145,13 +192,13 @@ export default function BookingForm({ tour, onClose }: BookingFormProps) {
                   value={formData.start_date}
                   onChange={(e) => setFormData({ ...formData, start_date: e.target.value })}
                   min={new Date().toISOString().split('T')[0]}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                  className={inputClass}
+                  style={{ color: '#1A1A1A' }}
                 />
               </div>
-
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  <Users className="inline h-4 w-4 mr-1" />
+                <label className={labelClass} style={{ color: '#2D4A3E' }}>
+                  <Users className="inline h-3.5 w-3.5 mr-1.5" />
                   Nombre de voyageurs *
                 </label>
                 <input
@@ -161,54 +208,73 @@ export default function BookingForm({ tour, onClose }: BookingFormProps) {
                   max="20"
                   value={formData.travelers}
                   onChange={(e) => setFormData({ ...formData, travelers: parseInt(e.target.value) || 1 })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                  className={inputClass}
+                  style={{ color: '#1A1A1A' }}
                 />
               </div>
             </div>
 
+            {/* Message */}
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                <MessageSquare className="inline h-4 w-4 mr-1" />
-                Message ou demandes particulières
+              <label className={labelClass} style={{ color: '#2D4A3E' }}>
+                <MessageSquare className="inline h-3.5 w-3.5 mr-1.5" />
+                Demandes particulières
               </label>
               <textarea
                 value={formData.message}
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                rows={4}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-                placeholder="Questions, besoins spécifiques, régimes alimentaires..."
+                rows={3}
+                className={`${inputClass} resize-none`}
+                style={{ color: '#1A1A1A' }}
+                placeholder="Questions, besoins spécifiques, régimes alimentaires…"
               />
             </div>
 
-            <div className="bg-gradient-to-r from-emerald-50 to-teal-50 p-4 rounded-lg">
-              <div className="flex justify-between items-center">
-                <span className="text-gray-700 font-semibold">Prix total estimé :</span>
-                <span className="text-2xl font-bold text-emerald-600">{totalPrice}€</span>
+            {/* Prix estimé */}
+            <div
+              className="p-5 flex items-center justify-between"
+              style={{ backgroundColor: 'rgba(45,74,62,0.06)', borderLeft: '2px solid #C9A96E' }}
+            >
+              <div>
+                <div className="text-xs tracking-widest uppercase mb-0.5" style={{ color: '#2D4A3E' }}>
+                  Prix total estimé
+                </div>
+                <div className="text-xs" style={{ color: '#8a8a8a' }}>
+                  {formData.travelers} voyageur{formData.travelers > 1 ? 's' : ''} × {tour.duration}
+                </div>
               </div>
-              <p className="text-sm text-gray-600 mt-2">
-                Prix pour {formData.travelers} voyageur{formData.travelers > 1 ? 's' : ''} × {tour.duration}
-              </p>
+              <div className="font-playfair text-3xl font-bold" style={{ color: '#2D4A3E' }}>
+                {totalPrice} €
+              </div>
             </div>
 
-            <div className="flex gap-4 pt-4">
+            {/* Actions */}
+            <div className="flex gap-4 pt-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition font-semibold"
+                className="flex-1 px-6 py-4 text-sm tracking-widest uppercase border transition-all duration-200"
+                style={{ color: '#6a6a6a', borderColor: '#d1c9be' }}
+                onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#2D4A3E'; (e.currentTarget as HTMLButtonElement).style.color = '#2D4A3E'; }}
+                onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.borderColor = '#d1c9be'; (e.currentTarget as HTMLButtonElement).style.color = '#6a6a6a'; }}
               >
                 Annuler
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 px-6 py-4 text-sm tracking-widest uppercase font-medium transition-all duration-200 disabled:opacity-50"
+                style={{ backgroundColor: '#2D4A3E', color: '#F8F4EF' }}
+                onMouseEnter={e => { if (!loading) (e.currentTarget as HTMLButtonElement).style.backgroundColor = '#1a2e26'; }}
+                onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = '#2D4A3E'; }}
               >
-                {loading ? 'Envoi en cours...' : 'Envoyer la demande'}
+                {loading ? 'Envoi en cours…' : 'Envoyer la demande'}
               </button>
             </div>
 
-            <p className="text-xs text-gray-500 text-center">
-              Cette demande ne constitue pas une réservation définitive. Notre équipe reviendra vers vous pour confirmer les disponibilités.
+            <p className="text-xs text-center" style={{ color: '#aaa' }}>
+              Cette demande ne constitue pas une réservation définitive.
+              Notre équipe confirmera les disponibilités.
             </p>
           </form>
         </div>

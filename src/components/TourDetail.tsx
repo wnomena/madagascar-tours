@@ -1,4 +1,4 @@
-import { X, Clock, TrendingUp, Euro, Check, MapPin, Calendar } from 'lucide-react';
+import { X, Clock, TrendingUp, Check, MapPin, Calendar } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import BookingForm from './BookingForm';
 
@@ -10,146 +10,207 @@ interface TourDetailProps {
 }
 
 export default function TourDetail({ tour, onClose }: TourDetailProps) {
+  const link = `http://localhost:8080/get/image`;
   const [showBooking, setShowBooking] = useState(false);
   const itinerary_order = useMemo(() => {
-    return Order(tour.itinerary)
-},[tour.itinerary])
+    return Order(tour.Itineraires ?? []);
+  }, [tour.Itineraires]);
+
   useEffect(() => {
-    console.log(tour)
-  },[tour])
+    console.log(tour);
+  }, [tour]);
+
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 overflow-y-auto">
-      <div className="min-h-screen px-4 py-8">
-        <div className="max-w-6xl mx-auto bg-white rounded-xl shadow-2xl">
-          <div className="relative">
+    <div
+      className="fixed inset-0 z-50 overflow-y-auto"
+      style={{ backgroundColor: 'rgba(26,26,26,0.7)', backdropFilter: 'blur(4px)' }}
+    >
+      <div className="min-h-screen px-4 py-10">
+        <div
+          className="max-w-5xl mx-auto shadow-2xl overflow-hidden"
+          style={{ backgroundColor: '#F8F4EF' }}
+        >
+          {/* Image hero du circuit */}
+          <div className="relative h-80 md:h-[480px]">
+            <img
+              src={`${link}/${tour.image}`}
+              alt={tour.title}
+              className="w-full h-full object-cover"
+            />
+            <div
+              className="absolute inset-0"
+              style={{ background: 'linear-gradient(to top, rgba(26,26,26,0.75) 0%, rgba(26,26,26,0.1) 60%)' }}
+            />
+
+            {/* Bouton fermer */}
             <button
               onClick={onClose}
-              className="absolute top-4 right-4 z-10 bg-white/90 backdrop-blur-sm p-2 rounded-full hover:bg-white transition"
+              className="absolute top-5 right-5 z-10 p-2 transition-all duration-200"
+              style={{ backgroundColor: 'rgba(248,244,239,0.15)', color: '#F8F4EF' }}
+              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = 'rgba(248,244,239,0.3)'; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = 'rgba(248,244,239,0.15)'; }}
+              aria-label="Fermer"
             >
-              <X className="h-6 w-6 text-gray-900" />
+              <X className="h-5 w-5" />
             </button>
 
-            <div className="relative h-96 rounded-t-xl overflow-hidden">
-              <img
-                src={tour.image}
-                alt={tour.title}
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
-              <div className="absolute bottom-0 left-0 right-0 p-8 text-white">
-                <h1 className="text-4xl md:text-5xl font-bold mb-2">{tour.title}</h1>
-                <p className="text-xl text-gray-200">{tour.subtitle}</p>
-              </div>
+            {/* Titre sur l'image */}
+            <div className="absolute bottom-0 left-0 right-0 p-8 md:p-12">
+              <h1
+                className="font-playfair font-bold leading-tight mb-2"
+                style={{ color: '#F8F4EF', fontSize: 'clamp(2rem, 5vw, 3.5rem)' }}
+              >
+                {tour.title}
+              </h1>
+              <p style={{ color: 'rgba(248,244,239,0.75)', fontSize: '1.05rem' }}>
+                {tour.subtitle}
+              </p>
             </div>
           </div>
 
-          <div className="p-8">
-            <div className="flex flex-wrap gap-6 mb-8 pb-8 border-b border-gray-200">
-              <div className="flex items-center gap-2">
-                <Clock className="h-5 w-5 text-emerald-600" />
-                <div>
-                  <div className="text-sm text-gray-600">Durée</div>
-                  <div className="font-semibold">{tour.duration}</div>
+          {/* Méta-données : durée / difficulté / prix */}
+          <div
+            className="grid grid-cols-3 divide-x"
+            style={{ backgroundColor: '#2D4A3E', borderColor: 'rgba(201,169,110,0.2)' }}
+          >
+            {[
+              { icon: Clock, label: 'Durée', value: tour.duration },
+              { icon: TrendingUp, label: 'Difficulté', value: ['', 'Facile', 'Modéré', 'Difficile'][tour.difficulty] ?? `Niveau ${tour.difficulty}` },
+              { icon: null, label: 'À partir de', value: `${tour.price} €` },
+            ].map(({ icon: Icon, label, value }) => (
+              <div key={label} className="py-6 px-8 flex flex-col items-center text-center">
+                {Icon && <Icon className="h-4 w-4 mb-2" style={{ color: '#C9A96E' }} />}
+                <div className="text-xs tracking-widest uppercase mb-1" style={{ color: 'rgba(248,244,239,0.5)' }}>
+                  {label}
+                </div>
+                <div className="font-playfair font-semibold text-lg" style={{ color: '#F8F4EF' }}>
+                  {value}
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <TrendingUp className="h-5 w-5 text-emerald-600" />
-                <div>
-                  <div className="text-sm text-gray-600">Difficulté</div>
-                  <div className="font-semibold">{tour.difficulty}</div>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Euro className="h-5 w-5 text-emerald-600" />
-                <div>
-                  <div className="text-sm text-gray-600">À partir de</div>
-                  <div className="text-2xl font-bold text-emerald-600">{tour.price}€</div>
-                </div>
-              </div>
-            </div>
+            ))}
+          </div>
 
-            <div className="grid md:grid-cols-2 gap-8 mb-8">
+          {/* Contenu principal */}
+          <div className="p-8 md:p-12">
+
+            {/* Description + Points forts */}
+            <div className="grid md:grid-cols-2 gap-12 mb-12 pb-12" style={{ borderBottom: '1px solid #ede8e1' }}>
               <div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">Description</h2>
-                <p className="text-gray-700 leading-relaxed whitespace-pre-line">{tour.description}</p>
+                <p className="text-xs tracking-[0.3em] uppercase mb-3" style={{ color: '#C9A96E' }}>Description</p>
+                <h2 className="font-playfair text-2xl font-semibold mb-4" style={{ color: '#1A1A1A' }}>
+                  Le circuit en détail
+                </h2>
+                <p className="text-sm leading-relaxed whitespace-pre-line" style={{ color: '#4a4a4a' }}>
+                  {tour.description}
+                </p>
               </div>
 
               <div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">Points forts</h2>
+                <p className="text-xs tracking-[0.3em] uppercase mb-3" style={{ color: '#C9A96E' }}>Points forts</p>
+                <h2 className="font-playfair text-2xl font-semibold mb-4" style={{ color: '#1A1A1A' }}>
+                  Ce qui vous attend
+                </h2>
                 <ul className="space-y-3">
-                  {tour.adrenaline.map(({id, content}) => (
+                  {(tour.Adrenalines ?? []).map(({ id, content }) => (
                     <li key={id} className="flex items-start gap-3">
-                      <Check className="h-5 w-5 text-emerald-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-700">{content}</span>
+                      <Check className="h-4 w-4 flex-shrink-0 mt-0.5" style={{ color: '#2D4A3E' }} />
+                      <span className="text-sm leading-relaxed" style={{ color: '#4a4a4a' }}>{content}</span>
                     </li>
                   ))}
                 </ul>
               </div>
             </div>
 
-            <div className="mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-                <MapPin className="h-6 w-6 text-emerald-600" />
-                Itinéraire détaillé
-              </h2>
+            {/* Itinéraire */}
+            <div className="mb-12 pb-12" style={{ borderBottom: '1px solid #ede8e1' }}>
+              <div className="flex items-center gap-3 mb-8">
+                <MapPin className="h-5 w-5" style={{ color: '#2D4A3E' }} />
+                <div>
+                  <p className="text-xs tracking-[0.3em] uppercase" style={{ color: '#C9A96E' }}>Jour par jour</p>
+                  <h2 className="font-playfair text-2xl font-semibold" style={{ color: '#1A1A1A' }}>
+                    Itinéraire détaillé
+                  </h2>
+                </div>
+              </div>
+
               <div className="space-y-4">
-                {itinerary_order.sort((a,b) => a.order_id - b.order_id).map(({day, id,place,description}) => (
+                {itinerary_order.sort((a, b) => a.order_id - b.order_id).map(({ day, id, place, description }) => (
                   <div
                     key={id}
-                    className="bg-gradient-to-r from-emerald-50 to-teal-50 p-6 rounded-lg hover:shadow-md transition"
+                    className="flex gap-5 p-6"
+                    style={{ backgroundColor: 'rgba(45,74,62,0.04)', borderLeft: '2px solid #C9A96E' }}
                   >
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="bg-emerald-600 text-white w-10 h-10 rounded-full flex items-center justify-center font-bold">
-                        {day}
-                      </div>
-                      <h3 className="text-xl font-semibold text-gray-900">{place}</h3>
+                    <div
+                      className="font-playfair font-bold text-xl flex-shrink-0 w-10 h-10 flex items-center justify-center"
+                      style={{ backgroundColor: '#2D4A3E', color: '#C9A96E' }}
+                    >
+                      {day}
                     </div>
-                    <p className="text-gray-700 ml-13 leading-relaxed">{description}</p>
+                    <div>
+                      <h3 className="font-semibold mb-1" style={{ color: '#1A1A1A' }}>{place}</h3>
+                      <p className="text-sm leading-relaxed" style={{ color: '#6a6a6a' }}>{description}</p>
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-8 mb-8">
+            {/* Inclus + Équipement */}
+            <div className="grid md:grid-cols-2 gap-12 mb-12 pb-12" style={{ borderBottom: '1px solid #ede8e1' }}>
               <div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">Inclus dans le prix</h2>
+                <p className="text-xs tracking-[0.3em] uppercase mb-3" style={{ color: '#C9A96E' }}>Inclus</p>
+                <h2 className="font-playfair text-2xl font-semibold mb-4" style={{ color: '#1A1A1A' }}>
+                  Dans le prix
+                </h2>
                 <ul className="space-y-2">
-                  {tour.include_in_price.map(({id, content}) => (
-                    <li key={id} className="flex items-start gap-2">
-                      <Check className="h-5 w-5 text-emerald-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-700">{content}</span>
+                  {(tour.Includeds ?? []).map(({ id, content }) => (
+                    <li key={id} className="flex items-start gap-3">
+                      <Check className="h-4 w-4 flex-shrink-0 mt-0.5" style={{ color: '#2D4A3E' }} />
+                      <span className="text-sm" style={{ color: '#4a4a4a' }}>{content}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
               <div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">Équipement nécessaire</h2>
+                <p className="text-xs tracking-[0.3em] uppercase mb-3" style={{ color: '#C9A96E' }}>Préparation</p>
+                <h2 className="font-playfair text-2xl font-semibold mb-4" style={{ color: '#1A1A1A' }}>
+                  Équipement nécessaire
+                </h2>
                 <ul className="space-y-2">
-                  {tour.equipment.map(({id, equipment}) => (
-                    <li key={id} className="flex items-start gap-2">
-                      <Check className="h-5 w-5 text-gray-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-700">{equipment}</span>
+                  {(tour.Equipements ?? []).map(({ id, equipment }) => (
+                    <li key={id} className="flex items-start gap-3">
+                      <span className="text-xs mt-1 flex-shrink-0" style={{ color: '#C9A96E' }}>—</span>
+                      <span className="text-sm" style={{ color: '#4a4a4a' }}>{equipment}</span>
                     </li>
                   ))}
                 </ul>
               </div>
             </div>
 
-            <div className="bg-gradient-to-r from-emerald-600 to-teal-600 p-8 rounded-xl text-white">
-              <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-                <div>
-                  <h3 className="text-2xl font-bold mb-2">Prêt pour l'aventure ?</h3>
-                  <p className="text-emerald-100">Réservez maintenant ou demandez un devis personnalisé</p>
-                </div>
-                <button
-                  onClick={() => setShowBooking(true)}
-                  className="bg-white text-emerald-600 px-8 py-4 rounded-lg font-semibold hover:bg-emerald-50 transition flex items-center gap-2 whitespace-nowrap"
-                >
-                  <Calendar className="h-5 w-5" />
-                  Réserver ce circuit
-                </button>
+            {/* CTA Réservation */}
+            <div
+              className="p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6"
+              style={{ backgroundColor: '#2D4A3E' }}
+            >
+              <div>
+                <h3 className="font-playfair text-2xl font-bold mb-1" style={{ color: '#F8F4EF' }}>
+                  Prêt pour l'aventure ?
+                </h3>
+                <p className="text-sm" style={{ color: 'rgba(201,169,110,0.8)' }}>
+                  Réservez maintenant ou demandez un devis personnalisé
+                </p>
               </div>
+              <button
+                onClick={() => setShowBooking(true)}
+                className="flex items-center gap-3 px-8 py-4 text-sm tracking-widest uppercase font-medium transition-all duration-300 whitespace-nowrap"
+                style={{ backgroundColor: '#C9A96E', color: '#1A1A1A' }}
+                onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = '#b8903a'; }}
+                onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = '#C9A96E'; }}
+              >
+                <Calendar className="h-4 w-4" />
+                Réserver ce circuit
+              </button>
             </div>
           </div>
         </div>
